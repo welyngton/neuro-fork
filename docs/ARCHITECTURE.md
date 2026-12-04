@@ -8,7 +8,8 @@ src/
 ├── main.ts              entrada: fontes, serviços, Phaser.Game
 ├── app/
 │   ├── services.ts      monta os serviços globais (state, audio, cloud, analytics)
-│   └── viewport.ts      responsividade (largura lógica variável)
+│   ├── viewport.ts      responsividade (largura lógica variável, dobráveis)
+│   └── viewportMath.ts  cálculo puro da largura lógica (testável)
 ├── core/                LÓGICA PURA — sem Phaser, DOM ou rede; 100% testável em Node
 │   ├── nn/              network.ts (forward, backprop, validação) · Trainer.ts
 │   ├── simulation/      classification.ts · maze.ts
@@ -85,7 +86,7 @@ janela (`app/viewport.ts`); o Phaser escala com `Scale.FIT`. As cenas posicionam
 partir de `this.W` / `this.H`. Ao girar o aparelho ou redimensionar, a largura lógica é
 recalculada e as cenas ativas reiniciam — por isso **`build()` sempre reconstrói a cena a
 partir do `GameState`** e nenhuma cena guarda estado importante só em memória.
-Em retrato num celular aparece o aviso "gire o aparelho" (`index.html` + `styles.css`).
+Em retrato alto e estreito (celular comum ou tela externa de dobrável) aparece o aviso "gire o aparelho", com o botão JOGAR ASSIM (`index.html` + `styles.css`). A tela interna de um dobrável aberto (~4:3) joga em pé sem aviso. O ajuste escuta `resize`, `orientationchange`, `visualViewport`, `screen.orientation` e um `ResizeObserver`, e confere de novo 500 ms depois, pois dobráveis informam o tamanho novo com atraso.
 
 Regras de toque: nada depende de hover, botão direito ou roda do mouse; alvos ≥ 56 px
 lógicos; texto ≥ 16 px lógicos.
