@@ -23,7 +23,15 @@
     <div id="rotate-hint" aria-live="polite">
       <div class="rotate-icon"></div>
       <p>Gire o aparelho<br /><small>Rotate your device</small></p>
+      <button type="button" id="play-anyway">JOGAR ASSIM · PLAY ANYWAY</button>
     </div>
+    <script>
+      // Quem não quer girar (ou usa um dobrável) joga em pé mesmo: o aviso nunca prende ninguém.
+      document.getElementById('play-anyway').addEventListener('click', function () {
+        document.documentElement.classList.add('play-anyway');
+        window.dispatchEvent(new Event('resize'));
+      });
+    </script>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

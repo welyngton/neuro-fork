@@ -16,9 +16,9 @@
       content="NeuroBot — jogo web para aprender redes neurais: desenhe o cérebro do robô, treine e simule."
     />
     <title>NeuroBot — Laboratório de Redes Neurais</title>
-    <script type="module" crossorigin src="./assets/index-YeYzgMYT.js"></script>
+    <script type="module" crossorigin src="./assets/index-laJ5eMbj.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/phaser-Czz4FBZH.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-BqfuVdXT.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-B5j7RA8n.css">
   </head>
   <body>
     <div id="game"></div>
@@ -26,6 +26,14 @@
     <div id="rotate-hint" aria-live="polite">
       <div class="rotate-icon"></div>
       <p>Gire o aparelho<br /><small>Rotate your device</small></p>
+      <button type="button" id="play-anyway">JOGAR ASSIM · PLAY ANYWAY</button>
     </div>
+    <script>
+      // Quem não quer girar (ou usa um dobrável) joga em pé mesmo: o aviso nunca prende ninguém.
+      document.getElementById('play-anyway').addEventListener('click', function () {
+        document.documentElement.classList.add('play-anyway');
+        window.dispatchEvent(new Event('resize'));
+      });
+    </script>
   </body>
 </html>
