@@ -4,7 +4,7 @@ import { ACHIEVEMENTS } from '../core/progression/achievements';
 import { dealFate, dealTactics, modsOf } from '../core/progression/cards';
 import { capsFor } from '../core/progression/upgrades';
 import { getMission } from '../core/missions/catalog';
-import { GLOSSARY, searchGlossary } from '../services/i18n/glossary';
+import { GLOSSARY, searchGlossary } from '../textos/glossario';
 import { GameState } from './GameState';
 
 function memoryStorage() {

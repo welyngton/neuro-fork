@@ -11,9 +11,9 @@ export type Step =
   | { scene: TourSceneKey; event: string };
 
 /**
- * Roteiro CURTO do Berçário: só a prática na interface (12 passos). Os conceitos
+ * Roteiro CURTO do Berçário: só a prática na interface (14 passos). Os conceitos
  * (exemplos, sensores, neurônio, ativação, camadas, treino, overfitting, deep
- * learning) são ensinados antes, na TRILHA INICIANTE (`scenes/TrailScene.ts`).
+ * learning) são ensinados antes, em PRIMEIROS PASSOS (`scenes/TrailScene.ts`).
  */
 export const TOUR: Step[] = [
   // DESIGN
@@ -22,6 +22,7 @@ export const TOUR: Step[] = [
   { scene: 'Design', coach: 'toolNeuron', target: 'tool_neuron', wait: 'tool_neuron' },
   { scene: 'Design', coach: 'slots', target: 'slots', wait: 'neuron' },
   { scene: 'Design', coach: 'toolCable', target: 'tool_cable', wait: 'tool_cable' },
+  { scene: 'Design', coach: 'toolEraser', target: 'tool_eraser' },
   { scene: 'Design', coach: 'wire', target: 'board', wait: 'valid', at: 'bottom' },
   { scene: 'Design', coach: 'energy', target: 'energy' },
   { scene: 'Design', coach: 'toTrain', target: 'next', wait: 'train' },

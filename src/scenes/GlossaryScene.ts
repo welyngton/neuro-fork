@@ -12,7 +12,7 @@
 import Phaser from 'phaser';
 import { audio } from '../app/services';
 import { t } from '../services/i18n';
-import { GLOSSARY, GlossaryEntry, entryText, searchGlossary } from '../services/i18n/glossary';
+import { GLOSSARY, GlossaryEntry, entryText, searchGlossary } from '../textos/glossario';
 import { NeonButton } from '../ui/NeonButton';
 import { C, FONT_BODY, Rect, body, css, title } from '../ui/theme';
 import { addPanel } from '../ui/widgets';

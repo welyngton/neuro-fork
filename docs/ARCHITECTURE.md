@@ -96,7 +96,7 @@ lógicos; texto ≥ 16 px lógicos.
 ### Criar uma missão
 1. Adicione um `MissionDef` em `core/missions/catalog.ts` (sensores, ações, dataset, casos
    ou labirinto, posição no mapa, `requires`).
-2. Adicione os textos `mission.<id>.*` e `io.<sensor/ação>` em `services/i18n.ts`.
+2. Adicione os textos `mission.<id>.*` e `io.<sensor/ação>` em `src/textos/pt-BR.ts` (e `en.ts`).
 3. Rode `npm test`: os testes de `core.test.ts` verificam automaticamente que a rede de
    referência treina e vence — e que uma rede zerada não vence.
 
@@ -111,24 +111,26 @@ lógicos; texto ≥ 16 px lógicos.
   novo, chame `state.bump('nome')` na cena certa e liste a chave em `SaveData.stats`.
 - Avatar: `core/progression/avatars.ts` e o desenho em `entities/Robot.ts`.
 
-### Trilha iniciante
+### Primeiros passos (trilha iniciante)
 - Fases em `core/trail/phases.ts` (ordem, resposta certa do teste, cor); brinquedos determinísticos em
   `core/trail/toys.ts` (usam o `Trainer` real, calibrados por `toys.test.ts`); telas em
   `scenes/TrailScene.ts` e `ui/trailToys.ts`.
 - Para criar uma fase: entrada em `PHASES`, textos `trail.<n>.*` (pt e en) e um brinquedo em `buildToy`;
   o brinquedo chama `done()` ao cumprir a missão, o que libera o teste.
-- Primeiro acesso: `MenuScene` abre a trilha se `trail_seen` não existe; pular ou concluir marca a dica.
+- No mapa: o nó `primeiros` (`MenuScene`, não é missão do catálogo) fica antes do Berçário e abre a cena `Trail`. No primeiro acesso a trilha abre sozinha se `trail_seen` não existe; pular ou concluir marca a dica.
+- O teste de cada parada é UMA pergunta: `kind: 'choice'` (3 alternativas) ou `'tf'` (verdade ou mentira), alternados.
 
 ### Tour guiado (missão-tutorial)
 - Roteiro em `ui/tourScript.ts` (sem Phaser, testável); motor em `ui/Tour.ts`.
-- Passos: `lesson` (lição n), `coach` (aponta um alvo; com `wait`, espera `tour:<wait>`), `event`.
+- Passos: `coach` (aponta um alvo; com `wait`, espera `tour:<wait>`), `event`; `lesson` existe mas o roteiro atual não usa.
+- O tour não trava a tela. A cena avisa o balão com `this.events.emit('tour:fix', chaveDeTexto, 'warn'|'info')` (ver `DesignScene.coach`) e com `tour:nocoins`; os textos `tour.<passo>.miss/.idle` cobrem toque fora do alvo e inatividade. `tourBlocks` só barra o toque em cima do próprio balão.
 - Cada cena chama `runTour(this, 'Design' | 'Train' | 'Simulation', { targets, already })` e emite
   `this.events.emit('tour:<nome>')` nas ações. O passo atual fica em `GameState.tourStep`.
 - Durante o tour: dicas soltas (`tip`) e cartas de treino ficam desligadas; `tourBlocks` impede
   toques fora da área acesa no tabuleiro.
 
 ### Glossário, Academia e recapitulação
-- Verbete: um objeto em `services/i18n/glossary.ts` (`see` = relacionados).
+- Verbete: um objeto em `src/textos/glossario.ts` (`see` = relacionados).
 - Lição: textos `tut.<n>.*` e uma função de desenho em `LESSONS` (`ui/lessons.ts`), usada pela Academia e pelo tour.
 - Recapitulação: texto `mission.<id>.recap` e termos sugeridos em `RECAP_TERMS` (`SimulationScene`).
 - Sensores/ações: nome `io.<id>` e descrição `io.<id>.d` (usados na Legenda do Design).
@@ -162,12 +164,13 @@ Inclua o nome em `AnalyticsEvent`, documente no cabeçalho de `AnalyticsService.
 Implemente `CloudBackend` (`services/FirebaseService.ts`) e troque a instância em `app/services.ts`.
 
 ### Adicionar um idioma
-Novo dicionário em `services/i18n.ts`, registrado em `DICTS` e `LOCALES`.
+Novo dicionário em `src/textos/<idioma>.ts` (veja `src/textos/LEIAME.md`), registrado em `DICTS` e `LOCALES` (`services/i18n/index.ts`).
 
 ## Testes
 
 - `npm test` — Vitest, só `core/` e `state/` (rápido, sem navegador).
-- `npm run smoke:trilha` — joga as 8 fases da trilha (também no celular: `W=844 H=390`).
+- `npm run smoke:trilha` — joga as 8 paradas de Primeiros passos (também no celular: `W=844 H=390`).
+- `npm run smoke:tutorial` — reproduz o bug das moedas no tutorial do Berçário e confere os avisos do balão.
 - `npm run smoke` — Chrome headless joga as 12 missões com a solução de referência (comprando os
   upgrades necessários), testa a edição manual no Design, visita loja, avatar, conquistas, cartas
   e lentes, e tira capturas em desktop e celular. Falha se houver erro no console.
