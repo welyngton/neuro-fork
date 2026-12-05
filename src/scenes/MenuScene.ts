@@ -34,6 +34,12 @@ import { BaseScene } from './BaseScene';
 const SIDE_W = 300;
 const NODE_R = 32;
 
+/** Id do nó "Primeiros Passos" (a trilha de conceitos), que fica no mapa antes do Berçário. */
+const TRAIL_ID = 'primeiros';
+/** Nó do mapa que abre a trilha. Não é uma missão do catálogo: só usa o mesmo desenho e briefing. */
+const TRAIL_NODE = { id: TRAIL_ID, requires: [], pos: { x: -0.05, y: 0.42 } } as unknown as MissionDef;
+const NODES: MissionDef[] = [TRAIL_NODE, ...MISSIONS];
+
 export class MenuScene extends BaseScene {
   protected accent = C.violet;
   protected music = 'menu' as const;
@@ -53,7 +59,8 @@ export class MenuScene extends BaseScene {
     // Missão em foco: a última escolhida ou a primeira liberada ainda sem estrelas.
     const last = this.registry.get('selected') as string | undefined;
     this.selected =
-      (last && MISSIONS.find((m) => m.id === last)) ||
+      (last && NODES.find((m) => m.id === last)) ||
+      (!state.hasTip('trail_seen') && !state.hasTip('tour_started') ? TRAIL_NODE : undefined) ||
       MISSIONS.find((m) => state.isUnlocked(m.id) && state.stars(m.id) === 0) ||
       MISSIONS[0];
 
@@ -91,9 +98,7 @@ export class MenuScene extends BaseScene {
     this.time.addEvent({ delay: 4000, loop: true, callback: () => mascot.hop() });
     body(this, cx, 240, `${t('avatar.level', { n: state.avatarLevel })}  ·  ${t('menu.balance', { n: state.balance })}`, 18, C.yellow).setOrigin(0.5);
 
-    const trailDone = PHASES.filter((p) => state.hasTip(phaseTip(p.n))).length;
     const nav: [string, number, () => void][] = [
-      [t('menu.trail', { n: trailDone, max: PHASES.length }), C.green, () => this.go('Trail')],
       [t('menu.academy'), C.green, () => this.go('Tutorial')],
       [t('menu.glossary'), C.green, () => this.go('Glossary')],
       [t('menu.shop'), C.yellow, () => this.go('Shop')],
@@ -102,10 +107,10 @@ export class MenuScene extends BaseScene {
       [t('menu.options'), C.text, () => this.openOptions()],
     ];
     // Botões abaixo do saldo, com folga (o texto não encosta no primeiro botão).
-    let y = 290;
+    let y = 292;
     for (const [label, color, fn] of nav) {
-      new NeonButton(this, cx, y, SIDE_W - 50, 44, label, fn, { color, size: 16 });
-      y += 51;
+      new NeonButton(this, cx, y, SIDE_W - 50, 48, label, fn, { color, size: 17 });
+      y += 56;
     }
     const user = cloud.user;
     const status = !cloud.enabled ? 'opt.cloudOff' : user ? 'opt.cloudOn' : 'opt.cloudHint';
@@ -208,19 +213,22 @@ export class MenuScene extends BaseScene {
   /* ------------------------------------------------------------------ mapa */
 
   private nodePos(m: MissionDef): { x: number; y: number } {
-    return { x: this.mapRect.x + m.pos.x * this.mapRect.w, y: this.mapRect.y + m.pos.y * this.mapRect.h };
+    // As posições do catálogo vão de 0,05 a 0,95; abre-se uma folga à esquerda para o nó Primeiros Passos.
+    return { x: this.mapRect.x + (0.07 + m.pos.x * 0.93) * this.mapRect.w, y: this.mapRect.y + m.pos.y * this.mapRect.h };
   }
 
   private buildMap(): void {
     const trails = this.add.graphics();
     const lit: { a: { x: number; y: number }; mid: { x: number; y: number }; b: { x: number; y: number } }[] = [];
-    for (const m of MISSIONS) {
+    for (const m of NODES) {
       const b = this.nodePos(m);
-      for (const reqId of m.requires) {
-        const a = this.nodePos(getMission(reqId));
+      // O Berçário é o destino do nó Primeiros Passos (a trilha só aparece acesa depois de vista).
+      const reqs = m.id === 'bercario' ? [TRAIL_ID, ...m.requires] : m.requires;
+      for (const reqId of reqs) {
+        const a = this.nodePos(reqId === TRAIL_ID ? TRAIL_NODE : getMission(reqId));
         // Trilha de circuito: um trecho horizontal e um diagonal.
         const mid = { x: a.x + (b.x - a.x) * 0.5, y: a.y };
-        const on = state.stars(reqId) > 0;
+        const on = reqId === TRAIL_ID ? state.hasTip('trail_seen') : state.stars(reqId) > 0;
         trails.lineStyle(on ? 10 : 6, on ? C.cyan : C.dim, on ? 0.15 : 0.25).lineBetween(a.x, a.y, mid.x, mid.y).lineBetween(mid.x, mid.y, b.x, b.y);
         trails.lineStyle(on ? 4 : 3, on ? C.cyan : C.dim, on ? 1 : 0.6).lineBetween(a.x, a.y, mid.x, mid.y).lineBetween(mid.x, mid.y, b.x, b.y);
         if (on) lit.push({ a, mid, b });
@@ -243,11 +251,13 @@ export class MenuScene extends BaseScene {
     this.cursor = this.add.graphics();
     this.tweens.add({ targets: this.cursor, angle: 360, duration: 6000, repeat: -1 });
 
-    MISSIONS.forEach((m, i) => {
+    NODES.forEach((m, i) => {
       const p = this.nodePos(m);
-      const unlocked = state.isUnlocked(m.id);
-      const stars = state.stars(m.id);
-      const color = !unlocked ? C.dim : stars > 0 ? C.green : m.id === 'turing' ? C.magenta : C.cyan;
+      const isTrail = m.id === TRAIL_ID;
+      const trailDone = PHASES.filter((ph) => state.hasTip(phaseTip(ph.n))).length;
+      const unlocked = isTrail || state.isUnlocked(m.id);
+      const stars = isTrail ? 0 : state.stars(m.id);
+      const color = !unlocked ? C.dim : isTrail ? (trailDone === PHASES.length ? C.green : C.yellow) : stars > 0 ? C.green : m.id === 'turing' ? C.magenta : C.cyan;
       if (unlocked) {
         const halo = glow(this, p.x, p.y, color, 1.3, 0.35);
         this.tweens.add({ targets: halo, alpha: 0.75, scale: 1.7, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
@@ -258,7 +268,7 @@ export class MenuScene extends BaseScene {
       g.fillStyle(color, unlocked ? 0.22 : 0.08).fillPoints(hex, true);
       g.lineStyle(4, color, unlocked ? 1 : 0.6).strokePoints(hex, true, true);
       if (unlocked) {
-        title(this, p.x, p.y, String(i + 1), 26, color).setOrigin(0.5);
+        title(this, p.x, p.y, isTrail ? `${trailDone}/${PHASES.length}` : String(i), isTrail ? 20 : 26, color).setOrigin(0.5);
       } else {
         // Cadeado poligonal.
         g.lineStyle(4, C.dim).strokeRect(-7, -14, 14, 12);
@@ -266,6 +276,7 @@ export class MenuScene extends BaseScene {
       }
       body(this, p.x, p.y + NODE_R + 6, t(`mission.${m.id}.title`), 15, unlocked ? C.text : C.dim).setOrigin(0.5, 0);
       if (m.id === 'bercario') body(this, p.x, p.y + NODE_R + 26, t('menu.tutorialTag'), 13, C.magenta).setOrigin(0.5, 0);
+      if (isTrail) body(this, p.x, p.y + NODE_R + 26, t('menu.trailTag'), 13, C.yellow).setOrigin(0.5, 0);
       if (stars > 0) new StarRow(this, p.x, p.y - NODE_R - 14, 8, 4).setStars(stars);
 
       const zone = this.add.zone(p.x, p.y, NODE_R * 2 + 30, NODE_R * 2 + 30).setInteractive({ useHandCursor: true });
@@ -293,7 +304,8 @@ export class MenuScene extends BaseScene {
   private select(m: MissionDef, withFx: boolean): void {
     this.selected = m;
     this.registry.set('selected', m.id);
-    const unlocked = state.isUnlocked(m.id);
+    const isTrail = m.id === TRAIL_ID;
+    const unlocked = isTrail || state.isUnlocked(m.id);
     const p = this.nodePos(m);
     const b = this.brief;
     b.title.setText(t(`mission.${m.id}.title`)).setColor(css(unlocked ? C.cyan : C.dim));
@@ -306,8 +318,8 @@ export class MenuScene extends BaseScene {
           ].filter(Boolean).join('\n'),
     );
     b.concept.setText(`${t('menu.concept')}: ${t(`mission.${m.id}.concept`)}`);
-    b.stars.setStars(state.stars(m.id));
-    b.start.setEnabled(unlocked).setLabel(unlocked ? `${t('menu.start')} ▶` : t('menu.locked'));
+    b.stars.setStars(isTrail ? 0 : state.stars(m.id));
+    b.start.setEnabled(unlocked).setLabel(unlocked ? `${t(isTrail && state.hasTip('trail_seen') ? 'menu.again' : 'menu.start')} ▶` : t('menu.locked'));
 
     this.cursor.clear().setPosition(p.x, p.y);
     this.cursor.lineStyle(3, C.yellow).strokePoints(offset(regularPoly(6, NODE_R + 11, 0), 0, 0), true, true);
@@ -326,6 +338,7 @@ export class MenuScene extends BaseScene {
   }
 
   private startMission(): void {
+    if (this.selected.id === TRAIL_ID) return this.go('Trail');
     analytics.track('mission_start', { mission: this.selected.id });
     this.go('Design', { missionId: this.selected.id });
   }

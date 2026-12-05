@@ -197,6 +197,7 @@ export class DesignScene extends BaseScene {
         slots: () => box(slots, r + 10, r + 10),
         tool_neuron: () => this.toolButtons.neuron!.rect(),
         tool_cable: () => this.toolButtons.cable!.rect(),
+        tool_eraser: () => this.toolButtons.eraser!.rect(),
         energy: () => ({ x: this.W - 420, y: this.energyText.y - 22, w: 400, h: 70 }),
         help: () => this.legendBtn.rect(),
         next: () => this.nextBtn.rect(),
@@ -254,9 +255,15 @@ export class DesignScene extends BaseScene {
     });
   }
 
+  /** Durante o tutorial, manda um recado ao balão (correção ou explicação do que o jogador tocou). */
+  private coach(key: string, kind: 'warn' | 'info' = 'info'): void {
+    if (this.data.get('touring')) this.events.emit('tour:fix', key, kind);
+  }
+
   private setTool(tool: Tool): void {
     this.tool = tool;
     this.events.emit(`tour:tool_${tool}`);
+    this.coach(`tour.what.${tool}`);
     this.armed = null;
     this.view.highlight = null;
     (Object.keys(this.toolButtons) as Tool[]).forEach((k) => this.toolButtons[k]?.setSelected(k === tool));
@@ -284,6 +291,7 @@ export class DesignScene extends BaseScene {
     const node = this.view.nodeAt(x, y);
     const slot = this.view.slotAt(x, y);
     const isNeuron = !!node && /^h/.test(node);
+    if (node) this.coach(isNeuron ? 'tour.node.neuron' : `tour.node.${node}`);
 
     switch (this.tool) {
       case 'eraser':
@@ -376,6 +384,9 @@ export class DesignScene extends BaseScene {
     this.fail('design.hint.noCoins');
     this.cameras.main.shake(120, 0.005);
     this.flashEnergy();
+    // Fora do tutorial também precisa ficar óbvio: avisa em cima do tabuleiro e diz como sair.
+    floatText(this, this.boardRect.x + this.boardRect.w / 2, this.boardRect.y + 34, t('design.noCoinsFloat'), css(C.orange), 24);
+    this.events.emit('tour:nocoins');
     return false;
   }
 
@@ -383,6 +394,7 @@ export class DesignScene extends BaseScene {
     this.snapshot();
     this.board.hidden[col][row] = true;
     if (!this.withinEnergy()) return;
+    if (this.board.hidden.flat().filter(Boolean).length > 1) this.coach('tour.fix.oneNeuron', 'warn');
     state.bump('neurons_placed');
     tip(this, col > 0 ? 'deep' : 'neuron', true);
     const p = this.view.posOf(slotId(col, row));
@@ -435,6 +447,7 @@ export class DesignScene extends BaseScene {
     this.snapshot();
     this.board.links.push([from, to]);
     if (!this.withinEnergy()) return;
+    if (this.mission.inputs.includes(from) && from !== 'cantos' && this.mission.id === 'bercario') this.coach('tour.fix.badSensor', 'warn');
     // Uma dica por ação, da mais específica para a mais geral.
     if (this.mission.extraInputs?.includes(from)) tip(this, 'feature', true);
     else if (Math.abs(cb - ca) > 1) tip(this, 'skip', true);
@@ -797,6 +810,7 @@ export class DesignScene extends BaseScene {
   }
 
   private fail(hintKey: string): void {
+    this.coach(hintKey, 'warn');
     audio.sfx('error');
     this.bot.shake();
     this.setHint(hintKey, 'sad');
@@ -863,6 +877,7 @@ export class DesignScene extends BaseScene {
       }
     } else if (changed || !this.board.links.length) {
       this.setHint(this.board.links.length ? `design.hint.${check.issue}` : `design.hint.${this.tool}`, 'think');
+      if (changed && this.board.links.length) this.coach(`design.hint.${check.issue}`, 'info');
     } else {
       this.setHint(`design.hint.${check.issue}`, 'think');
     }

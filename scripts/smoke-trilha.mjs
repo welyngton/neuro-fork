@@ -1,5 +1,5 @@
 /**
- * Teste de fumaça da TRILHA INICIANTE: joga as 8 fases como um jogador (toques nos
+ * Teste de fumaça da PRIMEIROS PASSOS: joga as 8 fases como um jogador (toques nos
  * botões e controles de cada brinquedo), passa em cada teste, confere o progresso e
  * a tela final. Salva capturas em ./screenshots/trilha e falha se houver erro no console.
  *
@@ -85,30 +85,43 @@ for (let n = 1; n <= 8; n++) {
   await waitGoal();
   await sleep(300);
   // dicas -> teste
-  await clickBtn('PRÓXIMA DICA ▶'); await clickBtn('PRÓXIMA DICA ▶');
-  await clickBtn('FAZER O TESTE ▶');
+  await clickBtn('PRÓXIMA ▶'); await clickBtn('PRÓXIMA ▶');
+  await clickBtn('BORA PRO TESTE ▶');
   await sleep(400);
   const idx = await page.evaluate(() => window.__game.scene.getScene('Trail').phase.correct);
   // erra de propósito uma vez (a alternativa errada fica desligada) e depois acerta
+  const kind = await page.evaluate(() => window.__game.scene.getScene('Trail').phase.kind);
   const wrong = idx === 0 ? 1 : 0;
   const rects = await page.evaluate(() => {
     const s = window.__game.scene.getScene('Trail');
     return s.left.list.filter((o) => typeof o.rect === 'function').map((o) => o.rect());
   });
-  if (rects.length !== 3) throw new Error('o teste deveria ter 3 alternativas, tem ' + rects.length);
+  const expected = kind === 'tf' ? 2 : 3;
+  if (rects.length !== expected) throw new Error(`o teste (${kind}) deveria ter ${expected} alternativas, tem ${rects.length}`);
+  // O recado de erro/acerto nunca pode ficar por trás dos botões de navegação da esquerda.
+  const overlap = async (label) => {
+    const o = await page.evaluate(() => {
+      const s = window.__game.scene.getScene('Trail');
+      const texts = s.left.list.filter((c) => c.type === 'Text' && /^[✓✗]/.test(c.text));
+      const btns = s.left.scene.children.list.filter((c) => typeof c.rect === 'function' && c.visible !== false && /VOLTAR|PRÓXIMA|BORA/.test(c.label?.text ?? ''));
+      return texts.some((t) => btns.some((b) => { const r = b.rect(); return t.y + t.height > r.y && t.y < r.y + r.h && t.x < r.x + r.w && t.x + t.width > r.x; }));
+    });
+    if (o) throw new Error('recado do teste sobreposto ao botão (' + label + ') na fase ' + n);
+  };
   await tap(rects[wrong].x + rects[wrong].w / 2, rects[wrong].y + rects[wrong].h / 2); await sleep(300);
   if ((await scene()).quiz) throw new Error('resposta errada concluiu a fase ' + n);
+  await shot(`${n}c-teste-errado`); await overlap('errado');
   await tap(rects[idx].x + rects[idx].w / 2, rects[idx].y + rects[idx].h / 2); await sleep(400);
-  await shot(`${n}c-teste-certo`);
+  await shot(`${n}c-teste-certo`); await overlap('certo');
   if (!(await scene()).quiz) throw new Error('resposta certa não concluiu a fase ' + n);
   const tip = await page.evaluate((k) => window.__neuro.state.hasTip(k), `trail_${n}`);
   if (!tip) throw new Error('fase não ficou salva: ' + n);
-  await clickBtn(n === 8 ? 'CONCLUIR A TRILHA ▶' : 'PRÓXIMA FASE ▶');
+  await clickBtn(n === 8 ? 'CONCLUIR ▶' : 'PRÓXIMA PARADA ▶');
   if (n < 8) await page.waitForFunction((k) => window.__game.scene.getScene('Trail').phase.n === k && window.__game.scene.isActive('Trail'), n + 1, { timeout: 10000 });
   console.log(`fase ${n} ok`);
 }
 await sleep(600); await shot('9-final');
-await clickBtn('IR AO BERÇÁRIO ▶');
+await clickBtn('IR PRO BERÇÁRIO ▶');
 await page.waitForFunction(() => window.__game.scene.isActive('Design') && window.__neuro.state.tourActive, null, { timeout: 15000 });
 console.log('trilha concluída, tour curto aberto no Berçário');
 await browser.close();

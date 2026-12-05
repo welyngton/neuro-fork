@@ -139,12 +139,15 @@ export class TrailScene extends BaseScene {
     };
     add(body(this, L.x + 22, L.y + 14, t('trail.phase', { n: p.n, max: PHASES.length }), 15, C.dim));
     add(title(this, L.x + 22, L.y + 34, t(`trail.${p.n}.title`), 23, color)).setWordWrapWidth(inner);
-    // palavra nova
+    // palavra nova (some no teste, para sobrar espaço para a pergunta, as respostas e o recado)
     const wordY = L.y + 100;
-    add(this.add.rectangle(L.x + L.w / 2, wordY + 30, inner, 60, color, 0.12).setStrokeStyle(2, color, 0.7));
-    add(title(this, L.x + 34, wordY + 6, `${t('trail.word')}: ${t(`trail.${p.n}.word`)}`, 17, color)).setWordWrapWidth(inner - 24);
-    add(body(this, L.x + 34, wordY + 30, t(`trail.${p.n}.meaning`), 16, C.text)).setWordWrapWidth(inner - 24);
-    const cy = wordY + 76;
+    let cy = L.y + 96;
+    if (i < 3) {
+      add(this.add.rectangle(L.x + L.w / 2, wordY + 30, inner, 60, color, 0.12).setStrokeStyle(2, color, 0.7));
+      add(title(this, L.x + 34, wordY + 6, `${t('trail.word')}: ${t(`trail.${p.n}.word`)}`, 17, color)).setWordWrapWidth(inner - 24);
+      add(body(this, L.x + 34, wordY + 30, t(`trail.${p.n}.meaning`), 16, C.text)).setWordWrapWidth(inner - 24);
+      cy = wordY + 76;
+    }
     if (i < 3) {
       add(title(this, L.x + 22, cy, t(`trail.${p.n}.c${i + 1}.t`), 22, C.yellow)).setWordWrapWidth(inner);
       add(body(this, L.x + 22, cy + 56, t(`trail.${p.n}.c${i + 1}.d`), 22, C.text)).setWordWrapWidth(inner).setLineSpacing(5);
@@ -162,20 +165,23 @@ export class TrailScene extends BaseScene {
 
   private buildQuiz(L: Rect, y: number, inner: number, add: <T extends Phaser.GameObjects.GameObject>(o: T) => T): void {
     const p = this.phase;
-    add(title(this, L.x + 22, y, t('trail.quiz'), 20, C.magenta));
-    add(body(this, L.x + 22, y + 34, t(`trail.${p.n}.q`), 22, C.text)).setWordWrapWidth(inner).setLineSpacing(4);
-    const fb = add(body(this, L.x + 22, L.y + L.h - 86, '', 18, C.text)).setWordWrapWidth(inner);
-    const optY = y + 112;
-    [1, 2, 3].forEach((k, idx) => {
+    add(title(this, L.x + 22, y, t(p.kind === 'tf' ? 'trail.quizTf' : 'trail.quiz'), 20, C.magenta));
+    add(body(this, L.x + 22, y + 32, t(`trail.${p.n}.q`), 21, C.text)).setWordWrapWidth(inner).setLineSpacing(4);
+    const labels = p.kind === 'tf' ? [t('trail.tf.true'), t('trail.tf.false')] : [1, 2, 3].map((k) => t(`trail.${p.n}.a${k}`));
+    const optY = y + 120;
+    const step = 58;
+    // O recado fica logo abaixo das respostas e acima dos botões de navegação (nunca por trás deles).
+    const fb = add(body(this, L.x + 22, optY + labels.length * step + 6, '', 18, C.text)).setWordWrapWidth(inner);
+    labels.forEach((label, idx) => {
       const right = idx === p.correct;
-      const btn = new NeonButton(this, L.x + L.w / 2, optY + idx * 62 + 24, inner, 54, t(`trail.${p.n}.a${k}`), () => {
+      const btn = new NeonButton(this, L.x + L.w / 2, optY + idx * step + 25, inner, 50, label, () => {
         if (this.quizDone) return;
         if (right) {
           this.quizDone = true;
           state.markTip(phaseTip(p.n));
           fb.setText(`✓ ${t(`trail.${p.n}.ok`)}`).setColor('#7dff9e');
           audio.sfx('win');
-          burst(this, L.x + L.w / 2, optY + idx * 62 + 24, C.green, 18, 240);
+          burst(this, L.x + L.w / 2, optY + idx * step + 25, C.green, 18, 240);
           this.footNext.setEnabled(true);
           this.markGoal();
         } else {
@@ -189,7 +195,7 @@ export class TrailScene extends BaseScene {
     });
     if (this.quizDone) fb.setText(`✓ ${t(`trail.${p.n}.ok`)}`).setColor('#7dff9e');
     // mascote comemora
-    if (this.quizDone) add(new Robot(this, L.x + L.w - 60, L.y + 60, 0.7).setMood('happy'));
+    if (this.quizDone) add(new Robot(this, L.x + L.w - 56, L.y + 52, 0.6).setMood('happy'));
   }
 
   /* ------------------------------------------------------------------ progresso */

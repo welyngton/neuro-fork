@@ -13,7 +13,7 @@ desenhada por código (polígonos) e todo o som é sintetizado (Web Audio).
 ## Fluxo do jogo
 
 ```
-TRILHA INICIANTE (8 fases com brinquedos, abre sozinha no 1º acesso) · ACADEMIA · GLOSSÁRIO pesquisável
+PRIMEIROS PASSOS (8 paradas com brinquedos, abre no 1º acesso) · ACADEMIA · GLOSSÁRIO pesquisável
 MENU (opções + mapa de missões)
    └─► 1. DESIGN ──► 2. TREINO ──► 3. SIMULAÇÃO ──► resultado (0–3 ★) ──► mapa
             ▲            │               │
@@ -81,15 +81,19 @@ soma mais uma (até 3). As referências das últimas missões são redes profund
   (+80% de água, soma com o radiador) para treinar por mais tempo no fim do jogo.
 - **Loja do avatar**: cada nível de melhoria (2 a 5) e cada cor extra custam 3★; comprar tudo rende a
   conquista "Visual completo". Os 5 modelos continuam liberados pelo total de estrelas.
-- **Trilha iniciante** (`scenes/TrailScene.ts`, com PULAR): no primeiro acesso abre uma trilha de 8
-  fases curtas, sem matemática, para quem nunca viu IA (ensino médio, administração…): exemplos,
-  sensores, neurônio (peso e viés), função de ativação, camadas ocultas, treino (perda e taxa de
-  aprendizado), overfitting e deep learning. Cada fase tem uma PALAVRA NOVA, 3 dicas, um brinquedo
-  interativo com a rede de verdade (`ui/trailToys.ts`, lógica em `core/trail`) e um teste rápido.
+- **Primeiros passos** (`scenes/TrailScene.ts`): um nó no mapa, antes do Berçário, e abre sozinho no
+  primeiro acesso (dá para pular). São 8 paradas curtas, em linguagem leve e sem matemática, para quem
+  nunca viu IA (ensino médio, administração…): exemplos, sensores, neurônio (peso e viés), função de
+  ativação, camadas ocultas, treino (perda e taxa de aprendizado), overfitting e deep learning. Cada
+  parada tem uma PALAVRA NOVA, 3 dicas, um brinquedo com a rede de verdade (`ui/trailToys.ts`, lógica em
+  `core/trail`) e um teste de UMA pergunta, que alterna entre múltipla escolha e verdade ou mentira.
   O progresso fica em dicas salvas (`trail_1`…`trail_8`), sem mudar o formato do save.
-- **Missão-tutorial** (com PULAR): depois da trilha, o Berçário abre com um tour curto de 13 passos
-  (`ui/Tour.ts`) só de prática: um véu escuro deixa aceso só o botão ou a área da vez, e o balão
-  espera o jogador fazer a ação (pegar a ferramenta, pôr o neurônio, ligar os cabos, treinar, simular).
+- **Tutorial do Berçário** (com PULAR): tour curto de 14 passos (`ui/Tour.ts`), só de prática. A tela
+  NÃO trava: uma moldura pulsante e um balão (arrastável) apontam o alvo, e o balão corrige quando algo
+  dá errado (moedas acabaram: destaca a BORRACHA; sensor inútil; neurônio demais), explica o item tocado
+  e dá dicas se o jogador ficar parado. Sempre dá para PULAR PASSO.
+- **Textos**: tudo o que o jogador lê fica em `src/textos/` (`pt-BR.ts`, `en.ts`, `glossario.ts`), com um
+  `LEIAME.md` de como editar e traduzir.
 - **Academia**: as 9 lições em slides (ML, deep learning, sensores de formas, neurônio, camadas
   ocultas, ações, treino, simulação, ajudas) e o botão TOUR GUIADO para refazer o tour curto.
 - **Glossário**: 44 termos pesquisáveis (sem acento/caixa), com "veja também".

@@ -3,13 +3,13 @@
  *
  * Traduções do jogo. Uso: `t('menu.start')` ou `t('opt.music', { v: 50 })`.
  *
- * Os dicionários ficam em `pt.ts` e `en.ts`. Para adicionar um idioma: crie um
- * arquivo com as mesmas chaves de `pt.ts`, registre em `DICTS` e inclua o
+ * Os dicionários ficam em `src/textos/` (`pt-BR.ts`, `en.ts` e `glossario.ts`). Para adicionar um idioma: crie um
+ * arquivo com as mesmas chaves de `pt-BR.ts`, registre em `DICTS` e inclua o
  * código em {@link LOCALES}. Chaves ausentes num idioma caem para pt-BR;
  * ausentes em ambos mostram a própria chave.
  */
-import { EN } from './en';
-import { PT } from './pt';
+import { EN } from '../../textos/en';
+import { PT } from '../../textos/pt-BR';
 
 export type Locale = 'pt-BR' | 'en';
 export const LOCALES: Locale[] = ['pt-BR', 'en'];

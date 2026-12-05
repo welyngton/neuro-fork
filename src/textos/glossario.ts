@@ -5,7 +5,7 @@
  * e definição em pt-BR e en, e uma lista `see` de verbetes relacionados.
  * Para acrescentar um termo, basta um objeto novo nesta lista.
  */
-import { getLocale } from './index';
+import { getLocale } from '../services/i18n';
 
 export interface GlossaryEntry {
   id: string;

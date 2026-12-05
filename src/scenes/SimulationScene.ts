@@ -20,7 +20,7 @@ import { Topology, countHidden, energyCost, forward, reconcileParams } from '../
 import { getCard } from '../core/progression/cards';
 import { Stars, calculateStars } from '../core/scoring';
 import { t } from '../services/i18n';
-import { GLOSSARY, GlossaryEntry, entryText } from '../services/i18n/glossary';
+import { GLOSSARY, GlossaryEntry, entryText } from '../textos/glossario';
 import { NeonButton } from '../ui/NeonButton';
 import { registerLoss, registerWin } from '../core/progression/losses';
 import { showLossHints } from '../ui/lossHints';
