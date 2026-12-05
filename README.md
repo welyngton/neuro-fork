@@ -13,7 +13,7 @@ desenhada por código (polígonos) e todo o som é sintetizado (Web Audio).
 ## Fluxo do jogo
 
 ```
-ACADEMIA (tutorial, abre sozinha no 1º acesso) · GLOSSÁRIO pesquisável
+TRILHA INICIANTE (8 fases com brinquedos, abre sozinha no 1º acesso) · ACADEMIA · GLOSSÁRIO pesquisável
 MENU (opções + mapa de missões)
    └─► 1. DESIGN ──► 2. TREINO ──► 3. SIMULAÇÃO ──► resultado (0–3 ★) ──► mapa
             ▲            │               │
@@ -81,12 +81,17 @@ soma mais uma (até 3). As referências das últimas missões são redes profund
   (+80% de água, soma com o radiador) para treinar por mais tempo no fim do jogo.
 - **Loja do avatar**: cada nível de melhoria (2 a 5) e cada cor extra custam 3★; comprar tudo rende a
   conquista "Visual completo". Os 5 modelos continuam liberados pelo total de estrelas.
-- **Missão-tutorial obrigatória** (com PULAR): no primeiro acesso o Berçário abre com o tour
-  guiado (`ui/Tour.ts`), que alterna as 9 lições ilustradas com passos práticos: um véu escuro
-  deixa aceso só o botão ou a área da vez, e o balão espera o jogador fazer a ação (pegar a
-  ferramenta, pôr o neurônio, ligar os cabos, treinar, simular).
+- **Trilha iniciante** (`scenes/TrailScene.ts`, com PULAR): no primeiro acesso abre uma trilha de 8
+  fases curtas, sem matemática, para quem nunca viu IA (ensino médio, administração…): exemplos,
+  sensores, neurônio (peso e viés), função de ativação, camadas ocultas, treino (perda e taxa de
+  aprendizado), overfitting e deep learning. Cada fase tem uma PALAVRA NOVA, 3 dicas, um brinquedo
+  interativo com a rede de verdade (`ui/trailToys.ts`, lógica em `core/trail`) e um teste rápido.
+  O progresso fica em dicas salvas (`trail_1`…`trail_8`), sem mudar o formato do save.
+- **Missão-tutorial** (com PULAR): depois da trilha, o Berçário abre com um tour curto de 13 passos
+  (`ui/Tour.ts`) só de prática: um véu escuro deixa aceso só o botão ou a área da vez, e o balão
+  espera o jogador fazer a ação (pegar a ferramenta, pôr o neurônio, ligar os cabos, treinar, simular).
 - **Academia**: as 9 lições em slides (ML, deep learning, sensores de formas, neurônio, camadas
-  ocultas, ações, treino, simulação, ajudas) e o botão TOUR GUIADO para refazer o tutorial.
+  ocultas, ações, treino, simulação, ajudas) e o botão TOUR GUIADO para refazer o tour curto.
 - **Glossário**: 44 termos pesquisáveis (sem acento/caixa), com "veja também".
 - **Legenda** no Design: o que cada sensor lê, o que é a camada oculta e o que cada ação faz.
 - **Assistente ✦ AUTO**: monta uma rede que funciona e explica cada escolha; a missão fica

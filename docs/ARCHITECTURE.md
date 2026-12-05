@@ -111,6 +111,14 @@ lógicos; texto ≥ 16 px lógicos.
   novo, chame `state.bump('nome')` na cena certa e liste a chave em `SaveData.stats`.
 - Avatar: `core/progression/avatars.ts` e o desenho em `entities/Robot.ts`.
 
+### Trilha iniciante
+- Fases em `core/trail/phases.ts` (ordem, resposta certa do teste, cor); brinquedos determinísticos em
+  `core/trail/toys.ts` (usam o `Trainer` real, calibrados por `toys.test.ts`); telas em
+  `scenes/TrailScene.ts` e `ui/trailToys.ts`.
+- Para criar uma fase: entrada em `PHASES`, textos `trail.<n>.*` (pt e en) e um brinquedo em `buildToy`;
+  o brinquedo chama `done()` ao cumprir a missão, o que libera o teste.
+- Primeiro acesso: `MenuScene` abre a trilha se `trail_seen` não existe; pular ou concluir marca a dica.
+
 ### Tour guiado (missão-tutorial)
 - Roteiro em `ui/tourScript.ts` (sem Phaser, testável); motor em `ui/Tour.ts`.
 - Passos: `lesson` (lição n), `coach` (aponta um alvo; com `wait`, espera `tour:<wait>`), `event`.
@@ -159,6 +167,7 @@ Novo dicionário em `services/i18n.ts`, registrado em `DICTS` e `LOCALES`.
 ## Testes
 
 - `npm test` — Vitest, só `core/` e `state/` (rápido, sem navegador).
+- `npm run smoke:trilha` — joga as 8 fases da trilha (também no celular: `W=844 H=390`).
 - `npm run smoke` — Chrome headless joga as 12 missões com a solução de referência (comprando os
   upgrades necessários), testa a edição manual no Design, visita loja, avatar, conquistas, cartas
   e lentes, e tira capturas em desktop e celular. Falha se houver erro no console.

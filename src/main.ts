@@ -18,6 +18,7 @@ import { BootScene } from './scenes/BootScene';
 import { DesignScene } from './scenes/DesignScene';
 import { EndingScene } from './scenes/EndingScene';
 import { GlossaryScene } from './scenes/GlossaryScene';
+import { TrailScene } from './scenes/TrailScene';
 import { TutorialScene } from './scenes/TutorialScene';
 import { MenuScene } from './scenes/MenuScene';
 import { ShopScene } from './scenes/ShopScene';
@@ -46,7 +47,7 @@ async function start(): Promise<void> {
     // Elementos HTML por cima do canvas (campo de busca do glossário).
     dom: { createContainer: true },
     render: { antialias: true, powerPreference: 'high-performance' },
-    scene: [BootScene, MenuScene, TutorialScene, GlossaryScene, ShopScene, AvatarScene, AchievementsScene, DesignScene, TrainScene, SimulationScene, EndingScene],
+    scene: [BootScene, MenuScene, TrailScene, TutorialScene, GlossaryScene, ShopScene, AvatarScene, AchievementsScene, DesignScene, TrainScene, SimulationScene, EndingScene],
   });
   watchViewport(game);
   bootServices(game);

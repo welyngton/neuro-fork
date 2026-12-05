@@ -38,12 +38,15 @@ const goto = async (page, key, data) => {
 };
 
 const page = await open(1280, 720);
-// Primeiro acesso: a missão-tutorial (Berçário com tour guiado) abre sozinha.
-// Joga o tour inteiro clicando como um jogador: CONTINUAR/ENTENDI e as ações pedidas.
-await page.waitForFunction(() => window.__game.scene.isActive('Design'), null, { timeout: 8000 });
+// Primeiro acesso: abre a TRILHA INICIANTE. O smoke a pula (a trilha tem o próprio teste: smoke-trilha.mjs)
+// e cai na missão-tutorial (Berçário com o tour curto), que joga inteira clicando como um jogador.
+await page.waitForFunction(() => window.__game.scene.isActive('Trail'), null, { timeout: 8000 });
+await page.waitForTimeout(800); await shot(page, '00-trilha-fase1');
+await page.mouse.click(120, 680); // PULAR A TRILHA
+await page.waitForFunction(() => window.__game.scene.isActive('Design'), null, { timeout: 15000 });
 {
   const TOUR = await page.evaluate(() => window.__neuro.TOUR);
-  const tourShots = { 0: '00a-tour-licao1', 3: '00b-tour-sensores', 8: '00c-tour-encaixe', 11: '00d-tour-ligar', 17: '00e-tour-recursos', 20: '00f-tour-treinar', 24: '00g-tour-estrelas', 26: '00h-tour-ultima-licao' };
+  const tourShots = { 0: '00a-tour-missao', 1: '00b-tour-sensores', 3: '00c-tour-encaixe', 5: '00d-tour-ligar', 8: '00e-tour-treino', 10: '00f-tour-simular', 12: '00g-tour-estrelas' };
   const cur = () => page.evaluate(() => { const g = window.__game; const s = g.scene.getScenes(true)[0]; return { step: window.__neuro.state.tourStep, active: window.__neuro.state.tourActive, scene: s.scene.key, ok: s.data.get('tourOk') }; });
   const center = (r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
   let guard = 0;
@@ -247,9 +250,9 @@ await page.close();
 
 // Celular deitado (844x390) e retrato.
 const phone = await open(844, 390);
-await active(phone, 'Design');
-await phone.waitForTimeout(1200); await shot(phone, '12a-celular-tour');
-await phone.evaluate(() => window.__neuro.state.endTour());
+await active(phone, 'Trail');
+await phone.waitForTimeout(1200); await shot(phone, '12a-celular-trilha');
+await phone.evaluate(() => { const st = window.__neuro.state; st.markTip('trail_seen'); st.markTip('tour_started'); st.endTour(); });
 await goto(phone, 'Menu');
 await shot(phone, '12-celular-menu');
 await goto(phone, 'Design', { missionId: 'bercario' });

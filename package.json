@@ -1,7 +1,7 @@
 {
   "name": "neurobot",
   "private": true,
-  "version": "3.9.0",
+  "version": "4.0.0",
   "description": "NeuroBot — jogo web (Phaser) para aprender redes neurais treinando um robô",
   "type": "module",
   "scripts": {
@@ -15,6 +15,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "smoke": "node scripts/smoke.mjs",
+    "smoke:trilha": "node scripts/smoke-trilha.mjs",
     "deploy:hosting": "npm run build && npx --yes firebase-tools deploy --only hosting",
     "deploy:all": "npm run build && npx --yes firebase-tools deploy --only hosting,firestore:rules"
   },

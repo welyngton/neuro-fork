@@ -21,6 +21,7 @@ import Phaser from 'phaser';
 import { analytics, audio, cloud, state } from '../app/services';
 import { MISSIONS, getMission } from '../core/missions/catalog';
 import { MissionDef } from '../core/missions/types';
+import { PHASES, phaseTip } from '../core/trail/phases';
 import { Robot } from '../entities/Robot';
 import { LOCALES, setLocale, t } from '../services/i18n';
 import { NeonButton } from '../ui/NeonButton';
@@ -64,12 +65,17 @@ export class MenuScene extends BaseScene {
     this.buildBriefing();
     this.select(this.selected, false);
     celebrate(this);
-    // Primeiro acesso: a missão-tutorial (Berçário com o tour guiado) é obrigatória — dá para pular lá dentro.
+    // Primeiro acesso: abre a TRILHA INICIANTE (dá para pular). Quem já pulou ou terminou a trilha
+    // vai para a missão-tutorial (Berçário com o tour curto), também com botão de pular.
     if (!state.hasTip('tour_started') && state.stars('bercario') === 0) {
-      this.time.delayedCall(400, () => {
-        state.startTour();
-        this.go('Design', { missionId: 'bercario' });
-      });
+      if (!state.hasTip('trail_seen')) {
+        this.time.delayedCall(400, () => this.go('Trail'));
+      } else {
+        this.time.delayedCall(400, () => {
+          state.startTour();
+          this.go('Design', { missionId: 'bercario' });
+        });
+      }
     }
   }
 
@@ -85,7 +91,9 @@ export class MenuScene extends BaseScene {
     this.time.addEvent({ delay: 4000, loop: true, callback: () => mascot.hop() });
     body(this, cx, 240, `${t('avatar.level', { n: state.avatarLevel })}  ·  ${t('menu.balance', { n: state.balance })}`, 18, C.yellow).setOrigin(0.5);
 
+    const trailDone = PHASES.filter((p) => state.hasTip(phaseTip(p.n))).length;
     const nav: [string, number, () => void][] = [
+      [t('menu.trail', { n: trailDone, max: PHASES.length }), C.green, () => this.go('Trail')],
       [t('menu.academy'), C.green, () => this.go('Tutorial')],
       [t('menu.glossary'), C.green, () => this.go('Glossary')],
       [t('menu.shop'), C.yellow, () => this.go('Shop')],
@@ -94,10 +102,10 @@ export class MenuScene extends BaseScene {
       [t('menu.options'), C.text, () => this.openOptions()],
     ];
     // Botões abaixo do saldo, com folga (o texto não encosta no primeiro botão).
-    let y = 296;
+    let y = 290;
     for (const [label, color, fn] of nav) {
-      new NeonButton(this, cx, y, SIDE_W - 50, 48, label, fn, { color, size: 17 });
-      y += 56;
+      new NeonButton(this, cx, y, SIDE_W - 50, 44, label, fn, { color, size: 16 });
+      y += 51;
     }
     const user = cloud.user;
     const status = !cloud.enabled ? 'opt.cloudOff' : user ? 'opt.cloudOn' : 'opt.cloudHint';
